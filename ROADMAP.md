@@ -9,7 +9,7 @@ Exact-decimal reconciliation; conservative route matching; CSV import/export; CL
 3. **Reporting windows:** add explicit start/end dates, persist import provenance, and prevent partial-history reports from being presented as complete.
 4. **Resumable ingestion:** persist cursors, retry rate limits with bounded backoff, and test repeated-page behavior.
 5. **Statement imports:** define an adapter contract and add one real provider format with anonymized fixtures.
-6. **Manual review:** allow a user to resolve ambiguous matches with an explicit audit trail; never silently guess.
+6. **Manual review & exception intelligence:** allow a user to resolve ambiguous matches with an explicit audit trail and inspect read-only Exa open-web asset-issuer & spoofing advisories (`src/exa.js`); never silently guess.
 7. **Browser verification:** verify CSV/JSON uploads, error states, exports and mobile layout in an actual browser.
 8. **Pilot feedback:** recruit at least two potential users and record which workflow is useful.
 

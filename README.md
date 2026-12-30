@@ -19,6 +19,21 @@ node src/cli.js reconcile examples/expected.csv payments.json report.csv
 ```
 Replace G_ADDRESS with the account you want to inspect. Public network reads require the explicit "public" argument in place of "testnet". Fetching sends the public account address to the selected Horizon service. No secret keys, wallet signing or transfers are required.
 
+## Asset-issuer verification & exception triage (Powered by Exa)
+When an unmatched payment arrives with an unknown or suspected lookalike `CODE:ISSUER` asset, Stellar Reconcile uses **[Exa](https://exa.ai)** as its default read-only open-web search and content intelligence provider (`src/exa.js`) to cross-check public anchor disclosures, SEP-1 `stellar.toml` files, and asset-spoofing advisories:
+
+```sh
+export EXA_API_KEY=your_exa_api_key
+
+# Verify a single CODE:ISSUER pair against open-web disclosures & optional anchor home domain
+node src/cli.js investigate USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN centre.io
+
+# Run reconciliation AND enrich unmatched issued-asset exceptions with Exa advisories
+node src/cli.js triage examples/expected.csv payments.json
+```
+
+The local HTTP server (`server.js`) also exposes `POST /api/investigate` (`{"asset":"CODE:ISSUER","homeDomain":"anchor.example"}`) on `127.0.0.1` so `EXA_API_KEY` remains server-side. Exa advisories (`VERIFIED_ISSUER_SIGNAL`, `UNVERIFIED_ISSUER`, `SPOOF_OR_FRAUD_WARNING`) are strictly **read-only** aids for human treasury review—they never auto-credit payments or authorize fund movement, and all outbound checks enforce SSRF blocking and API-key redaction.
+
 ## Expected CSV
 Columns: id,destination,asset,amount,memoType,memo.
 Amounts must be positive decimal strings with at most seven fractional digits.
@@ -50,9 +65,10 @@ No persistence, date-window UI, authentication or deployed public service. Files
 ## Structure
 - src/core.js: portable matching and CSV functions
 - src/horizon.js: classic-payment ingestion
-- src/cli.js: local commands
+- src/exa.js: read-only Exa open-web asset-issuer verification and exception triage
+- src/cli.js: local commands (`demo`, `reconcile`, `fetch`, `investigate`, `triage`)
 - web/: local dashboard
-- test/: money, matching, parser and mocked Horizon tests
+- test/: money, matching, parser, mocked Horizon, and Exa issuer-triage tests
 
 ## Next milestones
 See ROADMAP.md. Read CONTRIBUTING.md before opening a pull request.
